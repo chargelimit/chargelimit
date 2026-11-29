@@ -45,6 +45,64 @@ Battery level limits:
     #expect(grenzeAusBattlimit("") == nil)
 }
 
+// Echte Ausgabe vom 30.11.2026: „Optimiertes Laden“ (80) steht neben der Grenze 40; die Grenze hielt (Akku 40 %,
+// am Netzteil, lädt nicht). Bis Fassung 1.0 zeigte die App deshalb „Grenze gerade nicht lesbar“.
+let optimiert80mit40 = """
+Battery level limits:
+(
+        {
+        Terminated = 0;
+        chargeSocLimitDrain = 1;
+        chargeSocLimitIsEOC = 0;
+        chargeSocLimitNoChargeToFull = 0;
+        chargeSocLimitOwner = 473;
+        chargeSocLimitReason = optimizedBatteryCharging;
+        chargeSocLimitSoc = 80;
+    },
+        {
+        Terminated = 0;
+        chargeSocLimitDrain = 1;
+        chargeSocLimitIsEOC = 1;
+        chargeSocLimitNoChargeToFull = 0;
+        chargeSocLimitOwner = 473;
+        chargeSocLimitReason = manualChargeLimit;
+        chargeSocLimitSoc = 40;
+    },
+        {
+        Terminated = 0;
+        chargeSocLimitDrain = 1;
+        chargeSocLimitIsEOC = 1;
+        chargeSocLimitNoChargeToFull = 0;
+        chargeSocLimitOwner = 0;
+        chargeSocLimitReason = manualChargeLimit;
+        chargeSocLimitSoc = 40;
+    }
+)
+"""
+
+@Test func grenze_neben_optimiertem_laden() {
+    #expect(grenzeAusBattlimit(optimiert80mit40) == 40)
+    let netz = "Now drawing from 'AC Power'\n -InternalBattery-0 (id=24510563)\t40%; AC attached; not charging present: true\n"
+    let s = akkuStand(batt: netz, battlimit: optimiert80mit40)
+    #expect(s == AkkuStand(prozent: 40, amNetzteil: true, laedt: false, grenze: 40))
+    #expect(s.map(zustand) == .haelt(40))
+}
+
+@Test func nur_optimiertes_laden_heisst_keine_grenze() {
+    // Nur der Eintrag von „Optimiertes Laden“, keine eigene Grenze (z. B. nach „100“).
+    let nurOptimiert = optimiert80mit40.components(separatedBy: "    },").first! + "    }\n)\n"
+    #expect(nurOptimiert.contains("optimizedBatteryCharging") && !nurOptimiert.contains("manualChargeLimit"))
+    #expect(grenzeAusBattlimit(nurOptimiert) == 100)
+}
+
+@Test func eigene_grenzen_uneinig_trotz_optimiertem_laden() {
+    // Die eigenen Einträge widersprechen sich → weiter „nicht lesbar“, nie raten.
+    let uneinig = optimiert80mit40.replacingOccurrences(of: "chargeSocLimitOwner = 0;\n        chargeSocLimitReason = manualChargeLimit;\n        chargeSocLimitSoc = 40;",
+                                                        with: "chargeSocLimitOwner = 0;\n        chargeSocLimitReason = manualChargeLimit;\n        chargeSocLimitSoc = 65;")
+    #expect(uneinig != optimiert80mit40)
+    #expect(grenzeAusBattlimit(uneinig) == nil)
+}
+
 @Test func batt_laedt_nicht_am_netzteil() throws {
     let w = try #require(werteAusBatt("Now drawing from 'AC Power'\n -InternalBattery-0 (id=24510563)\t80%; AC attached; not charging present: true\n"))
     #expect(w.prozent == 80 && w.amNetzteil && !w.laedt)

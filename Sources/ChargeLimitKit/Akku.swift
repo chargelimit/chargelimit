@@ -42,11 +42,24 @@ func werteAusBatt(_ text: String) -> (prozent: Int, amNetzteil: Bool, laedt: Boo
 }
 
 /// Auswertung von `pmset -g battlimit`: nil-Text = Befehl gescheitert → nil;
-/// „No battery level limits set“ → 100; alle `chargeSocLimitSoc` gleich → N; uneinig oder keiner → nil.
+/// „No battery level limits set“ → 100. Einträge von „Optimiertes Laden“ (`chargeSocLimitReason =
+/// optimizedBatteryCharging`) zählen nicht: macOS legt sie selbst an, sie sind nicht die eingestellte Grenze
+/// (gemessen 30.11.: 80 neben der Grenze 40, die hielt). Übrige `chargeSocLimitSoc` alle gleich → N, uneinig → nil;
+/// nur Einträge von „Optimiertes Laden“ → 100 (keine eigene Grenze); gar kein Eintrag → nil.
 func grenzeAusBattlimit(_ text: String?) -> Int? {
     guard let text else { return nil }
     if text.contains("No battery level limits set") { return 100 }
-    let werte = Set(text.matches(of: /chargeSocLimitSoc = (\d+);/).compactMap { Int($0.1) })
+    var werte = Set<Int>()
+    var optimiertGesehen = false
+    for eintrag in text.split(separator: "}") {
+        guard let t = eintrag.firstMatch(of: /chargeSocLimitSoc = (\d+);/), let wert = Int(t.1) else { continue }
+        if eintrag.contains("chargeSocLimitReason = optimizedBatteryCharging;") {
+            optimiertGesehen = true
+        } else {
+            werte.insert(wert)
+        }
+    }
+    if werte.isEmpty { return optimiertGesehen ? 100 : nil }
     return werte.count == 1 ? werte.first : nil
 }
 
