@@ -40,8 +40,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundleIdentifier</key>         <string>io.github.chargelimit</string>
     <key>CFBundleExecutable</key>         <string>ChargeLimit</string>
     <key>CFBundlePackageType</key>        <string>APPL</string>
-    <key>CFBundleShortVersionString</key> <string>1.0.1</string>
-    <key>CFBundleVersion</key>            <string>2</string>
+    <key>CFBundleShortVersionString</key> <string>1.0.2</string>
+    <key>CFBundleVersion</key>            <string>3</string>
     <key>LSMinimumSystemVersion</key>     <string>27.0</string>
     <key>LSArchitecturePriority</key>     <array><string>arm64</string></array>
     <key>LSUIElement</key>                <true/>
@@ -51,6 +51,16 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
+
+echo "==> Benutzerpfade entfernen und prüfen…"
+strip -S "$APP/Contents/MacOS/ChargeLimit"
+# Sperre: grep endet nur bei „nichts gefunden“ mit 1 — Treffer (0) und Lesefehler (2) brechen ab.
+TREFFER=0
+LC_ALL=C grep -a -r -q '/Users/' "$APP" || TREFFER=$?
+if [ "$TREFFER" -ne 1 ]; then
+  echo "ABBRUCH: Im Bündel stehen noch Benutzerpfade (/Users/…) oder die Prüfung schlug fehl. Nicht weitergeben." >&2
+  exit 1
+fi
 
 echo "==> Ad-hoc signieren…"
 codesign --force -s - "$APP"

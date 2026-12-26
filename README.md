@@ -1,87 +1,130 @@
 # ChargeLimit
 
-**ChargeLimit sets your MacBook's battery charge limit below Apple's 80 % — all the way down to 30 %.**
+**ChargeLimit charges your MacBook's battery only as far as you want, for example to 50%.** That is easier on the battery if
+your MacBook is plugged in almost all the time.
 
-macOS has a built-in charge limit (System Settings → Battery), but it only goes down to 80 %.
-ChargeLimit lets you set Apple's own limit to **30–65 %** — or to Apple's regular steps of 80–100 %.
+Your Mac can do this without the app too, but only from 80% up. With ChargeLimit you can go as low as 30%.
 
 Website: [chargelimit.com](https://chargelimit.com) · [Deutsche Fassung](README.de.md)
 
-<p align="center"><img src="docs/screenshot-en.png" width="300" alt="ChargeLimit menu bar window"></p>
+<p align="center"><img src="docs/screenshot-en.png" width="300" alt="The ChargeLimit window: the limit of 40% at the top, green and blue number buttons below"></p>
 
-## Why ChargeLimit?
+## What is it good for?
 
-If your MacBook lives on a powered dock or Thunderbolt hub, its battery sits almost full all day — and that is
-exactly what wears it out faster. ChargeLimit keeps it at the level you choose, even below Apple's 80 % (say 40 %),
-so it ages much more slowly. When you need the full range for a trip, set it back to 100 % with one click.
+A battery that is always full ages faster. That is exactly what happens when a MacBook is plugged in all day, or connected to a
+monitor that supplies it with power. ChargeLimit stops charging earlier. Your MacBook then runs on power from the wall,
+and the battery rests. Before a trip, set it to 100%, ideally the evening before, and afterwards back to your limit.
 
-## What it does
+## What the app does
 
-- **Two rows of buttons:** *Battery care* 30, 35 … 65 % (green) and *Apple levels* 80, 85 … 100 % (blue).
-- **Uses Apple's own charge limit** — the same one you find in System Settings → Battery.
-  ChargeLimit only sets the value; macOS does the rest.
-- **Nothing needs to keep running.** The limit stays in place after you quit the app and after you restart
-  your Mac — the app is only needed to change the value.
-- **Works with "Optimized Battery Charging" turned on** — tested over two nights, the limit held.
-- **Never blocks charging completely:** the lowest possible value is 30 %.
-- **English and German**, switchable in the window.
-- **Optional "Open at login"**, so the menu bar icon is always there.
+- **You choose the limit:** 30 to 65% in steps of five (the green buttons). The blue buttons from 80 to 100% are the levels
+  your Mac already offers on its own.
+- **Set it once:** the limit stays in place, even if you quit the app or restart your Mac.
+- **Never below 30%:** you cannot set the limit any lower.
+- **English and German:** change the language with the flags at the top of the window.
+- **Free.** The app sends nothing over the internet.
 
-## Requirements
+## Will it run on my Mac?
 
-- A MacBook with **Apple silicon** (M-series chip)
-- **macOS 27** or later
-- An **administrator password** for this Mac (not needed for 100 % = no limit)
-- The **power adapter must be connected** while you change the limit
+ChargeLimit is for MacBooks. An iMac, Mac mini or Mac Studio has no battery.
 
-Tested on a MacBook Pro (M5 Max) with macOS 27.2.1. Other models should work the same way, but
-have not been tested yet — reports from other Macs are very welcome (see *Feedback* below).
+Click the Apple logo in the top left corner of your screen, then **About This Mac**.
+
+- Next to **Chip** it must say "Apple M" and a number, for example "Apple M2". If it says "Processor" and "Intel", ChargeLimit
+  does not run on this Mac.
+- Next to **macOS** the number must be 27 or higher. If it is lower, an update may help: System Settings → General →
+  Software Update.
+
+You also need the password you use to log in to your Mac. If someone else set up your Mac, such as your company, you may need a
+different password. In that case, ask them first.
 
 ## Install
 
-1. Download **ChargeLimit.dmg** from the [Releases page](https://github.com/chargelimit/chargelimit/releases/latest).
-2. Open it and drag **ChargeLimit** into the **Applications** folder.
-3. **First start:** ChargeLimit is free and not distributed through the App Store, so macOS asks once
-   whether you trust it. If you see *"ChargeLimit cannot be opened"*:
-   System Settings → **Privacy & Security** → scroll down → **Open Anyway** next to ChargeLimit.
-4. If macOS says the app *"is damaged"*, open **Terminal** (Cmd + Space → type "Terminal" → Enter)
-   and run:
-   ```
-   xattr -cr /Applications/ChargeLimit.app
-   ```
+1. **Download and open.** Click
+   [**Download ChargeLimit**](https://github.com/chargelimit/chargelimit/releases/latest/download/ChargeLimit.dmg). If Safari
+   asks whether you want to allow downloads, click **Allow**. Then open the **Downloads** folder in the Finder (the blue face
+   at the bottom of your screen) and double-click **ChargeLimit.dmg**.
+2. **Drag it to "Applications".** A small window opens. In it, drag ChargeLimit onto the **Applications** folder with the
+   mouse. That is where the apps on your Mac are kept. You can then close the small window.
+3. **Open it for the first time.** The first time, your Mac blocks the app. It says that Apple could not verify that it is free
+   of malware (harmful software). This does not mean that anything was found: we have not sent the app to Apple to be
+   checked, because that costs money and ChargeLimit is a free spare-time project. The complete program code is public here,
+   so anyone can read what the app does.
+   So click the blue face at the bottom of your screen, then **Applications** in the list on the left, and double-click
+   ChargeLimit. In the message, click **Done**, not the blue button *Move to Trash* (or *Move to Bin*).
+4. **Choose "Open Anyway".** Click the Apple logo in the top left corner, then **System Settings**, then **Privacy & Security**
+   on the left. Scroll all the way down. Click **Open Anyway** next to ChargeLimit. Another warning with the same meaning
+   appears: click **Open Anyway** there too, again not the blue button. If your Mac asks for a password, it is the one you use
+   to log in to your Mac.
 
-**About the password window:** when you set a value, macOS shows its own password prompt. Because the
-app is not notarized by Apple, the prompt may say that Apple could not verify the script is free of
-malware. That is the standard text for any non-App-Store tool asking for administrator rights.
-The complete source code is in this repository — everything the app does with that permission is in
-[`Setzen.swift`](Sources/ChargeLimitKit/Setzen.swift): it writes the limit value into Apple's charge-limit setting, nothing else.
+ChargeLimit is now running. No window opens, and no icon appears at the bottom of your screen. You find the app at the very top
+of your screen, on the right in the row with the clock: a small battery.
 
-## Use
+## Set the limit
 
-Click the battery icon in the menu bar → tap a value → **"Set limit to … %"** → enter your password.
+1. **Plug in the power adapter.** You can only change the limit while your MacBook is getting power.
+2. **Click the small battery** at the top, in the row with the clock. If you see two, one of them belongs to your Mac. The
+   correct one opens a window with green and blue buttons. If it says "Battery" at the top, it was the other one.
+3. **Click a number.** If your MacBook is plugged in almost all the time, 50 or 60 is a good choice. Then click the wide button
+   below, for example **Set limit to 50%**.
+4. **Enter your password.** Your Mac now asks whether to "allow administrator access for a script". It warns that the script can
+   access and change your data, and that Apple could not verify it is free of malware. That sounds worse than it is: this text
+   comes from your Mac, not from ChargeLimit, and appears because Apple has not checked the app. All ChargeLimit does here is set
+   the charge limit. The app never sees your password; you give it only to your Mac. It is the password you use to log in to your
+   Mac. Then click **Allow Access**.
 
-To charge normally again: tap **100** → **"Set limit to 100 %"** (no password needed).
-You can also change the limit in System Settings → Battery (for values below 80 % it shows "0 %" there).
+**You are done when your number appears in large type at the top of the window,** for example "50%". This is usually quick, but
+sometimes takes a few minutes. Until then, the old number stays at the top, with "50% requested" below it. Click **Done** to close the window.
 
-A new limit can take a few minutes until macOS confirms it in the window.
+If your battery is currently above your limit, it drains slowly even though the power adapter is plugged in. The window then
+says, for example, "Discharging to 50%". That is normal and can take a few hours.
 
-## Uninstall
-
-1. In ChargeLimit, set the limit to **100 %** (otherwise your last limit stays active).
-2. Turn off "Open at login" in the window.
-3. Quit ChargeLimit and drag it from Applications to the Trash.
+**To charge fully again:** click **100**, then **Set limit to 100%**. You don't need a password for this.
 
 ## Good to know
 
-- ChargeLimit writes to an **undocumented** Apple setting. A future macOS update could change that —
-  if the app stops working after an update, please open an issue.
-- On a Mac without a battery (iMac, Mac mini, Mac Studio) the app shows a short notice and quits.
-- Thanks to [batt](https://github.com/charlie0129/batt), whose research on macOS 27 showed which
-  Apple interfaces control the charge limit. ChargeLimit is a separate, much smaller implementation.
+- **After a restart** your limit still applies, but the small ChargeLimit battery is missing at the top. If you want it to
+  always be there, click **Open at login** at the bottom of the window. A green check mark means it is on.
+- **In System Settings, the charge limit under "Battery" shows "0%"** if you have chosen a green value. Your battery is not empty:
+  Apple's display only works for limits of 80% or more.
+- **Now and then your Mac charges to 100% anyway.** It does this by itself to keep the battery reading accurate. After that,
+  your limit applies again.
+- **"Optimized battery charging"** in System Settings can stay on. In two nights of testing, the limit held with it.
+- **After a macOS update,** ChargeLimit may stop working. Apple has not officially approved the way the app sets the limit.
+- **Tested** on a MacBook Pro with M5 Max and macOS 27.2.1. We have not tried other MacBooks yet.
 
-## Build from source
+## If something goes wrong
 
-Requires the Xcode Command Line Tools (`xcode-select --install`).
+- **There is no "Open Anyway" button:** double-click ChargeLimit once more, as in step 3 of the installation. Then look in System
+  Settings again.
+- **I can't find the small battery:** open the "Applications" folder in the Finder and double-click ChargeLimit.
+- **The numbers are pale and can't be clicked:** plug in the power adapter and wait a few seconds.
+- **The window says "Couldn't set the limit", or "requested" does not go away:** click the number again and set the limit once more.
+- **"This computer has no battery.":** ChargeLimit only works on a MacBook.
+- **"ChargeLimit is damaged":** move ChargeLimit and "ChargeLimit.dmg" to the Trash, then download the app again.
+
+## Remove
+
+1. Plug in the power adapter, set the limit to **100%** and wait until it says "100%" in large type at the top. Otherwise your
+   last limit stays in place even without the app.
+2. If there is a green check mark next to **Open at login** at the bottom of the window, click it. It turns into a red cross.
+3. Click **⏻ Quit app** at the very bottom, then **Quit** when asked.
+4. Drag ChargeLimit from the "Applications" folder to the Trash.
+
+## For experts
+
+- **What happens with the password:** ChargeLimit uses `osascript` to run one command with administrator rights. It writes the limit
+  into Apple's charge limit setting and notifies the system service, nothing else. See
+  [`Setzen.swift`](Sources/ChargeLimitKit/Setzen.swift). For 100%, a call without a password is enough.
+- **No background service:** after you quit, nothing keeps running. There is no network code. macOS alone controls the charging.
+- **Undocumented Apple interface:** Apple can change it at any time.
+- **Not notarized:** the app is ad-hoc signed, not notarized by Apple and not in the App Store.
+- **Thanks to [batt](https://github.com/charlie0129/batt):** its research on macOS 27 showed which Apple interfaces control the
+  charge limit. ChargeLimit is a separate, much smaller implementation.
+
+### Build from source
+
+You need the Xcode Command Line Tools (`xcode-select --install`).
 
 ```
 swift test
@@ -92,9 +135,10 @@ The app and the DMG end up in `build/`.
 
 ## Feedback
 
-Found a bug, or tested it on another Mac? Please open an [issue](https://github.com/chargelimit/chargelimit/issues) and mention your Mac
-model and macOS version. This is a free spare-time project — no promises on response times.
+Found a bug, or tried it on another MacBook? Please open an [issue](https://github.com/chargelimit/chargelimit/issues) and
+mention your Mac model and macOS version. You need a free GitHub account for this. ChargeLimit is a spare-time project, so we
+can't promise response times.
 
 ## License
 
-[MIT](LICENSE) — free to use, change and share. Provided as is, without warranty.
+[MIT](LICENSE): free to use, change and share. Provided as is, without warranty.
