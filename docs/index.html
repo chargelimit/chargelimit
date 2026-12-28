@@ -90,6 +90,19 @@ h2{font-size:clamp(34px,5.6vw,56px);line-height:1.07;font-weight:700;letter-spac
 .merkmale h3{font-size:24px;line-height:1.2;font-weight:600;letter-spacing:.005em}
 .merkmale p{color:var(--leise);margin-top:8px}
 
+/* Film: Bild mit Abspielknopf, YouTube lädt erst nach dem Klick */
+.film{width:min(320px,82vw);margin:56px auto 0;text-align:center}
+.film[hidden]{display:none}
+.film button,.film iframe{display:block;width:100%;aspect-ratio:9/16;border:0;border-radius:20px;background:#02060d;
+  box-shadow:0 40px 80px -20px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.1)}
+.film button{position:relative;padding:0;overflow:hidden;cursor:pointer}
+.film img{display:block;width:100%;height:100%;object-fit:cover}
+.film button::before{content:"";position:absolute;z-index:1;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;
+  background:rgba(255,255,255,.94);box-shadow:0 6px 24px rgba(0,0,0,.45)}
+.film button::after{content:"";position:absolute;z-index:2;left:50%;top:50%;margin:-15px 0 0 -9px;border:solid transparent;border-width:15px 0 15px 25px;border-left-color:var(--tinte)}
+.film button:hover::before{background:#fff}
+.film p{color:var(--leise);font-size:14px;margin-top:18px}
+
 /* Installieren */
 .schritte{list-style:none;counter-reset:s;max-width:640px;margin:64px auto 0}
 .schritte li{counter-increment:s;display:grid;grid-template-columns:52px 1fr;gap:0 18px;padding:22px 0;border-top:1px solid var(--linie)}
@@ -202,6 +215,15 @@ footer .schmal{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-be
     <p class="lead">
       <span lang="de">Ein Akku, der immer voll ist, altert schneller. Genau das passiert, wenn ein MacBook den ganzen Tag am Netzteil hängt oder an einem Monitor, der es mit Strom versorgt. <strong>Mit ChargeLimit hört das Laden früher auf.</strong> Ihr MacBook läuft dann mit Strom aus der Steckdose, und der Akku ruht.</span><span lang="en">A battery that is always full ages faster. That is exactly what happens when a MacBook is plugged in all day, or connected to a monitor that supplies it with power. <strong>ChargeLimit stops charging earlier.</strong> Your MacBook then runs on power from the wall, and the battery rests.</span>
     </p>
+  </div>
+  <!-- data-ab: erst ab dann ist der Film auf YouTube öffentlich, vorher bleibt er hier unsichtbar. -->
+  <div class="film" lang="de" data-video="vVvnOqsQwxY" data-ab="2026-12-29T18:05:00+01:00" hidden>
+    <button type="button" aria-label="Kurzfilm abspielen: Volle Akkus altern schneller"><img src="bilder/film-de.jpg" alt="" width="720" height="1280" loading="lazy"></button>
+    <p>Kurzfilm, 31 Sekunden, mit Ton. Erst wenn Sie auf das Bild klicken, wird er von YouTube geladen.</p>
+  </div>
+  <div class="film" lang="en" data-video="oyc_usp-chM" data-ab="2026-12-31T18:05:00+01:00" hidden>
+    <button type="button" aria-label="Play the short film: Full batteries age faster"><img src="bilder/film-en.jpg" alt="" width="720" height="1280" loading="lazy"></button>
+    <p>Short film, 33 seconds, with sound. It loads from YouTube only when you click the picture.</p>
   </div>
   <div class="merkmale">
     <div>
@@ -334,12 +356,26 @@ footer .schmal{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-be
     er.textContent=v===100?texte[sprache].v:(v<80?texte[sprache].s:texte[sprache].a);
   }
   function waehleSprache(l){
-    sprache=l; document.body.className=l; document.documentElement.lang=l;
+    filmeZurueck(); sprache=l; document.body.className=l; document.documentElement.lang=l;
     document.querySelectorAll(".sprache button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.sprache===l))});
     setze(aktuell);
     document.title=kopf[l].t; document.querySelector("meta[name=description]").content=kopf[l].d;
   }
   document.querySelectorAll(".sprache button").forEach(function(b){b.addEventListener("click",function(){waehleSprache(b.dataset.sprache)})});
+  // Filme: sichtbar ab ihrem Startdatum. Ein Klick ersetzt das Bild durch den YouTube-Film, ein Sprachwechsel hält ihn an.
+  document.querySelectorAll(".film").forEach(function(k){
+    k.hidden=Date.now()<Date.parse(k.dataset.ab);
+    var b=k.querySelector("button");
+    b.addEventListener("click",function(){
+      var i=document.createElement("iframe");
+      i.src="https://www.youtube-nocookie.com/embed/"+k.dataset.video+"?autoplay=1&playsinline=1&rel=0&hl="+k.lang;
+      i.title=b.getAttribute("aria-label"); i.allow="autoplay; encrypted-media; fullscreen; picture-in-picture"; i.allowFullscreen=true;
+      b.hidden=true; b.style.display="none"; k.insertBefore(i,b); i.focus();
+    });
+  });
+  function filmeZurueck(){
+    document.querySelectorAll(".film iframe").forEach(function(i){var b=i.nextElementSibling; b.hidden=false; b.style.display=""; i.remove()});
+  }
   // Die Seite beginnt immer auf Englisch; Deutsch gibt es mit einem Klick auf „DE“.
   waehleSprache("en");
   // Führt ein Verweis in einen zugeklappten Abschnitt, klappt er auf.
